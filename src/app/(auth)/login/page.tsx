@@ -19,8 +19,10 @@ export default function LoginPage() {
         password,
       });
 
-      alert('Login successful!');
-      router.push('/dashboard'); // Puedes cambiarlo por la página principal que el usuario debe ver
+      const { token, user } = response.data;
+      localStorage.setItem('token', token);
+      const role = user.roles[0];
+      router.push(`/dashboard/${role}`);
     } catch (error: any) {
       console.error('Login failed:', error.response?.data || error.message);
       alert('Login failed. Please check the console.');
@@ -28,34 +30,33 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-screen h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-sm">
-        <h1 className="text-2xl font-bold mb-6 text-center">Welcome Back</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
+    <div className="w-screen h-screen bg-gray-100 flex items-center justify-center">
+      <div className="w-full max-w-md">
+        <div className="bg-blue-400 text-white text-center py-4 rounded-t-xl text-xl font-semibold shadow-md">
+          <span className="text-2xl">🐾</span> Veterinary Center
+        </div>
+        <div className="bg-white p-8 rounded-b-xl shadow-md space-y-4">
+          <h1 className="text-xl font-bold text-center mb-4">Welcome Back</h1>
+          <form onSubmit={handleSubmit} className="space-y-4">
             <input
               type="email"
+              placeholder="Email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border rounded-md shadow-sm"
               required
             />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Password</label>
             <input
               type="password"
+              placeholder="Password"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 border rounded-md shadow-sm"
               required
             />
-          </div>
-
-          <Button type="submit" className="w-full">Login</Button>
-        </form>
+            <Button type="submit" className="w-full">Login</Button>
+          </form>
+        </div>
       </div>
     </div>
   );
