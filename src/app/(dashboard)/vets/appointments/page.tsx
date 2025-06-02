@@ -12,7 +12,7 @@ export default function AppointmentsPage() {
   useEffect(() => {
     const fetchPets = async () => {
       try {
-        const response = await api.get('/appointments');
+        const response = await api.get('/api/appointments');
         setAppoint(response.data);
       } catch (err) {
         setError('Error al cargar las citas');

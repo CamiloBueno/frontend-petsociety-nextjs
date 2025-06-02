@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { Pet } from '@/interfaces/pets';
+import Link from 'next/link';
 
 export default function PetsPage() {
   const [pets, setPets] = useState<Pet[]>([]);
@@ -12,7 +13,8 @@ export default function PetsPage() {
   useEffect(() => {
     const fetchPets = async () => {
       try {
-        const response = await api.get('/pets');
+        // Now calls http://localhost:3000/api/pets
+        const response = await api.get('/api/pets');
         setPets(response.data);
       } catch (err) {
         setError('Error al cargar las mascotas');
@@ -38,10 +40,12 @@ export default function PetsPage() {
               key={pet.id}
               className="p-4 border rounded-lg shadow-sm bg-white hover:shadow-md transition"
             >
-              <h2 className="text-xl font-semibold">{pet.name}</h2>
-              <p>Especie: {pet.species}</p>
-              <p>Edad: {pet.age} años</p>
-              <p>Dueño: {pet.ownerName}</p>
+              <Link href={`/vets/pets/${pet.id}`} className="block">
+                <h2 className="text-xl font-semibold">{pet.name}</h2>
+                <p>Especie: {pet.species}</p>
+                <p>Edad: {pet.age} años</p>
+                <p>Dueño: {pet.ownerName}</p>
+              </Link>
             </li>
           ))}
         </ul>

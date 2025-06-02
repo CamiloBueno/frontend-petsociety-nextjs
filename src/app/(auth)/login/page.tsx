@@ -1,7 +1,9 @@
+// src/app/(auth)/login/page.tsx
 'use client';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 import api from '@/lib/api';
 import { Button } from '@/components/Button';
 
@@ -14,18 +16,27 @@ export default function LoginPage() {
     e.preventDefault();
 
     try {
-      const response = await api.post('/auth/login', {
+      // Adjust the path if your backend prefix is different.
+      // We are assuming a Nest controller at POST http://localhost:3000/api/auth/login
+      const response = await api.post('/api/auth/login', {
         email,
         password,
       });
 
       const { token, user } = response.data;
-      localStorage.setItem('token', token);
+
+      // Store the token and role in cookies
+      Cookies.set('token', token, { expires: 1, path: '/' });
       const role = user.roles[0];
-      router.push(`/dashboard/${role}`);
-    } catch (error: any) {
-      console.error('Login failed:', error.response?.data || error.message);
-      alert('Login failed. Please check the console.');
+      Cookies.set('role', role, { expires: 1, path: '/' });
+
+      // Redirect based on role (root‐level routes: /owners, /vets, /admin)
+      if (role === 'owner') router.push('/owners');
+      else if (role === 'vet') router.push('/vets');
+      else if (role === 'admin') router.push('/admin');
+    } catch (err: any) {
+      console.error('Login failed:', err.response?.data || err.message);
+      alert('Login failed. Please check your credentials.');
     }
   };
 
@@ -42,7 +53,7 @@ export default function LoginPage() {
               type="email"
               placeholder="Email"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-2 border rounded-md shadow-sm"
               required
             />
@@ -50,11 +61,13 @@ export default function LoginPage() {
               type="password"
               placeholder="Password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-2 border rounded-md shadow-sm"
               required
             />
-            <Button type="submit" className="w-full">Login</Button>
+            <Button type="submit" className="w-full">
+              Login
+            </Button>
           </form>
         </div>
       </div>

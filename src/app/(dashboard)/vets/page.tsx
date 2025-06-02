@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import api from '@/lib/api';
 import { Button } from '@/components/Button';
 
 export default function VetPage() {

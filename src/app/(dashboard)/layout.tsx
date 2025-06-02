@@ -1,15 +1,14 @@
-export const metadata = {
- title: 'PetSociety',
- description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Veniam, error! Provident dicta voluptatem, accusantium placeat perspiciatis voluptatum ratione voluptas consectetur maxime quam quis? Dolores voluptatibus veniam natus, nemo veritatis voluptatum',
-};
-export default function MainLayout({
- children
-}: {
- children: React.ReactNode;
-}) {
+'use client';
+
+import Sidebar from '@/components/Sidebar';
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <div>{children}</div>
-    </>
+    <div className="flex h-screen">
+      <Sidebar />
+      <main className="flex-1 overflow-y-auto p-6">
+        {children}
+      </main>
+    </div>
   );
 }

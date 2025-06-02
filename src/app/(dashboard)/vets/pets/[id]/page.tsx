@@ -34,10 +34,15 @@ export default function PetDetailPage() {
       {pet && (
         <div className="max-w-md mx-auto p-6 bg-white shadow-lg rounded-lg">
           <h1 className="text-3xl font-bold mb-4">{pet.name}</h1>
-          <p><strong>Especie:</strong> {pet.species}</p>
-          <p><strong>Edad:</strong> {pet.age} años</p>
-          <p><strong>Dueño:</strong> {pet.ownerName}</p>
-          {/* Puedes agregar más detalles aquí */}
+          <p>
+            <strong>Especie:</strong> {pet.species}
+          </p>
+          <p>
+            <strong>Edad:</strong> {pet.age} años
+          </p>
+          <p>
+            <strong>Dueño:</strong> {pet.ownerName}
+          </p>
         </div>
       )}
     </div>

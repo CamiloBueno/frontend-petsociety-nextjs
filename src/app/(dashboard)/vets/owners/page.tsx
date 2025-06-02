@@ -1,47 +1,54 @@
+// File: src/app/(dashboard)/vets/owners/page.tsx
 'use client';
 
 import React, { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { User } from '@/interfaces/users';
+import Link from 'next/link';
 
-export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
+export default function VetsOwnersPage() {
+  const [owners, setOwners] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchPets = async () => {
+    const fetchOwners = async () => {
       try {
-        const response = await api.get('/users');
-        setUsers(response.data);
+        // Only fetch users whose role is "owner"
+        // Your backend should accept this query and filter accordingly.
+        const response = await api.get('/api/users?role=owner');
+        setOwners(response.data);
       } catch (err) {
-        setError('Error al cargar las usuarios');
+        setError('Error al cargar los dueños de mascotas');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchPets();
+    fetchOwners();
   }, []);
 
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Lista de Usuarios</h1>
+      <h1 className="text-3xl font-bold mb-6">Lista de Dueños</h1>
 
-      {loading && <p>Cargando mascotas...</p>}
+      {loading && <p>Cargando dueños...</p>}
       {error && <p className="text-red-500">{error}</p>}
 
       {!loading && !error && (
         <ul className="space-y-4">
-          {users.map((user) => (
+          {owners.map((owner) => (
             <li
-              key={user.id}
+              key={owner.id}
               className="p-4 border rounded-lg shadow-sm bg-white hover:shadow-md transition"
             >
-              <h2 className="text-xl font-semibold">{user.name} {user.lastname}</h2>
-              <p>Correo: {user.email}</p>
-              <p>Didirección: {user.address} años</p>
-              <p>Telefono: {user.phone}</p>
+              <Link href={`/vets/owners/${owner.id}`} className="block">
+                <h2 className="text-xl font-semibold">
+                  {owner.name} {owner.lastname}
+                </h2>
+                <p>Correo: {owner.email}</p>
+                <p>Teléfono: {owner.phone}</p>
+              </Link>
             </li>
           ))}
         </ul>

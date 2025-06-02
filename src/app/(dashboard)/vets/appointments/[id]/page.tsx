@@ -7,15 +7,15 @@ import { Appointment } from '@/interfaces/appointments';
 
 export default function AppointmentDetailPage() {
   const { id } = useParams();
-  const [appointment, setAppoint] = useState<Appointment | null>(null);
+  const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchPet = async () => {
+    const fetchAppointment = async () => {
       try {
         const response = await api.get(`/appointments/${id}`);
-        setAppoint(response.data);
+        setAppointment(response.data);
       } catch (err) {
         setError('No se pudo cargar la información de la cita.');
       } finally {
@@ -23,21 +23,28 @@ export default function AppointmentDetailPage() {
       }
     };
 
-    if (id) fetchPet();
+    if (id) fetchAppointment();
   }, [id]);
 
   return (
     <div className="p-8">
-      {loading && <p>Cargando información de la mascota...</p>}
+      {loading && <p>Cargando información de la cita...</p>}
       {error && <p className="text-red-500">{error}</p>}
 
       {appointment && (
         <div className="max-w-md mx-auto p-6 bg-white shadow-lg rounded-lg">
-            <h1 className="text-3xl font-bold mb-4">{appointment.doctorId}</h1>
-            <p>Paciente: {appointment.petId}</p>
-            <p>Fecha: {appointment.date instanceof Date ? appointment.date.toLocaleDateString() : appointment.date}</p>
-            <p>hora: {appointment.time}</p>
-          {/* Puedes agregar más detalles aquí */}
+          <h1 className="text-3xl font-bold mb-4">
+            Cita con ID: {appointment.id}
+          </h1>
+          <p>Doctor: {appointment.doctorId}</p>
+          <p>Paciente: {appointment.petId}</p>
+          <p>
+            Fecha:{' '}
+            {appointment.date instanceof Date
+              ? appointment.date.toLocaleDateString()
+              : appointment.date}
+          </p>
+          <p>Hora: {appointment.time}</p>
         </div>
       )}
     </div>
