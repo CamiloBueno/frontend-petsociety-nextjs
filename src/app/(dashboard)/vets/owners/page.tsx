@@ -16,7 +16,7 @@ export default function VetsOwnersPage() {
       try {
         // Only fetch users whose role is "owner"
         // Your backend should accept this query and filter accordingly.
-        const response = await api.get('/api/users?role=owner');
+        const response = await api.get('/api/users/user/owner');
         setOwners(response.data);
       } catch (err) {
         setError('Error al cargar los dueños de mascotas');

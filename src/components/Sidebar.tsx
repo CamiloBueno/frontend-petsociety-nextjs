@@ -17,29 +17,29 @@ export default function Sidebar() {
   if (!role) return null;
 
   return (
-    <aside className="w-60 h-full bg-gray-100 p-4 border-r">
+    <aside className="w-60 h-full bg-gray-400 p-4 border-r">
       <h2 className="text-xl font-bold mb-4">Menú</h2>
       <nav className="flex flex-col space-y-2">
         {role === 'admin' && (
           <>
-            <Link href="/dashboard/admin">Panel Admin</Link>
-            <Link href="/dashboard/owners">Dueños</Link>
-            <Link href="/dashboard/vets">Veterinarios</Link>
+            <Link href="/admin">Panel Inicial</Link>
+            <Link href="/admin/appointments">Citas</Link>
+            <Link href="/admin/owners">Users</Link>
           </>
         )}
 
         {role === 'owner' && (
           <>
-            <Link href="/dashboard/owners/pets">Mis Mascotas</Link>
-            <Link href="/dashboard/owners/appointments">Mis Citas</Link>
+            <Link href="/owners/pets">Mis Mascotas</Link>
+            <Link href="/owners/appointments">Mis Citas</Link>
           </>
         )}
 
         {role === 'vet' && (
           <>
-            <Link href="/dashboard/vets/appointments">Citas Asignadas</Link>
-            <Link href="/dashboard/vets/pets">Mascotas</Link>
-            <Link href="/dashboard/vets/owners">Dueños</Link>
+            <Link href="/vets/appointments">Citas Asignadas</Link>
+            <Link href="/vets/pets">Mascotas</Link>
+            <Link href="/vets/owners">Dueños</Link>
           </>
         )}
 

@@ -53,7 +53,7 @@ export default function LoginPage() {
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border rounded-md shadow-sm"
+              className="w-full px-4 py-2 border rounded-md shadow-sm text-gray-800"
               required
             />
             <input
@@ -61,7 +61,7 @@ export default function LoginPage() {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border rounded-md shadow-sm"
+              className="w-full px-4 py-2 border rounded-md shadow-sm text-gray-800"
               required
             />
             <Button type="submit" className="w-full">
