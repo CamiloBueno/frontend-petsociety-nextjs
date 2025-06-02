@@ -1,22 +1,34 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
-import Cookies from 'js-cookie';
+import { Button } from '@/components/Button';
 
 export default function AdminPage() {
   const router = useRouter();
 
-  useEffect(() => {
-    const role = Cookies.get('role');
-    if (role !== 'admin') {
-      router.push('/login');
-    }
-  }, [router]);
-
   return (
-    <div className="w-screen h-screen flex items-center justify-center">
-      <h1 className="text-3xl font-bold">Admin Page</h1>
+    <div className="w-screen h-screen flex items-center justify-center bg-gray-100">
+      <div className="flex space-x-6">
+        <Button
+          onClick={() => router.push('/admin/pets')}
+          className="px-10 py-6 text-xl rounded-2xl"
+        >
+          Mascotas
+        </Button>
+        <Button
+          onClick={() => router.push('/admin/appointments')}
+          className="px-10 py-6 text-xl rounded-2xl"
+        >
+          Citas
+        </Button>
+        <Button
+          onClick={() => router.push('/admin/owners')}
+          className="px-10 py-6 text-xl rounded-2xl"
+        >
+          Dueños de mascotas
+        </Button>
+      </div>
     </div>
   );
 }

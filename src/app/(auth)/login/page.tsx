@@ -16,8 +16,7 @@ export default function LoginPage() {
     e.preventDefault();
 
     try {
-      // Adjust the path if your backend prefix is different.
-      // We are assuming a Nest controller at POST http://localhost:3000/api/auth/login
+      
       const response = await api.post('/api/auth/login', {
         email,
         password,
@@ -25,17 +24,17 @@ export default function LoginPage() {
 
       const { token, user } = response.data;
 
-      // Store the token and role in cookies
+      
       Cookies.set('token', token, { expires: 1, path: '/' });
       const role = user.roles[0];
       Cookies.set('role', role, { expires: 1, path: '/' });
 
-      // Redirect based on role (root‐level routes: /owners, /vets, /admin)
+      
       if (role === 'owner') router.push('/owners');
       else if (role === 'vet') router.push('/vets');
       else if (role === 'admin') router.push('/admin');
     } catch (err: any) {
-      console.error('Login failed:', err.response?.data || err.message);
+      console.error('Login failed:', err.response?.data || err.message);  
       alert('Login failed. Please check your credentials.');
     }
   };
