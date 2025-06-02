@@ -2,22 +2,21 @@
 
 import React, { useEffect, useState } from 'react';
 import api from '@/lib/api';
-import { Pet } from '@/interfaces/pets';
+import { User } from '@/interfaces/users';
 import Link from 'next/link';
 
 export default function PetsPage() {
-  const [pets, setPets] = useState<Pet[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchPets = async () => {
       try {
-        // Now calls http://localhost:3000/api/pets
         const response = await api.get('/api/users');
-        setPets(response.data);
+        setUsers(response.data);
       } catch (err) {
-        setError('Error al cargar las mascotas');
+        setError('Error al cargar los usuarios');
       } finally {
         setLoading(false);
       }
@@ -28,23 +27,29 @@ export default function PetsPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Lista de Mascotas</h1>
-
-      {loading && <p>Cargando mascotas...</p>}
+      <h1 className="text-3xl font-bold text-gray-600 mb-6">Lista de Usuarios</h1>
+      
+      <Link href="/admin/owners/create" className="text-white">
+        <button className="mb-4 px-4 py-2 bg-green-300 text-white rounded-lg hover:bg-blue-300 transition">
+          Crear Nuevo Usuario
+        </button>
+      </Link>
+      
+      {loading && <p>Cargando...</p>}
       {error && <p className="text-red-500">{error}</p>}
 
       {!loading && !error && (
         <ul className="space-y-4">
-          {pets.map((pet) => (
+          {users.map((user) => (
             <li
-              key={pet.id}
-              className="p-4 border rounded-lg shadow-sm bg-white hover:shadow-md transition"
+              key={user.id}
+              className="p-4 border rounded-lg shadow-sm bg-gray-600 hover:shadow-md transition"
             >
-              <Link href={`/vets/pets/${pet.id}`} className="block">
-                <h2 className="text-xl font-semibold">{pet.name}</h2>
-                <p>Especie: {pet.species}</p>
-                <p>Edad: {pet.age} años</p>
-                <p>Dueño: {pet.ownerName}</p>
+              <Link href={`/admin/owners/${user.id}`} className="block">
+                <h2 className="text-xl font-semibold">{user.name}</h2>
+                <p>Telefono: {user.phone}</p>
+                <p>correo: {user.email} años</p>
+                <p>role: {user.roles}</p>
               </Link>
             </li>
           ))}
