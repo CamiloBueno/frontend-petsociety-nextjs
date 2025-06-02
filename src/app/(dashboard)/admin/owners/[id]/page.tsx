@@ -2,11 +2,34 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import type { Metadata } from 'next';
 import api from '@/lib/api';
 import { User } from '@/interfaces/users';
 
-export default function UserDetailPage() {
-  const { id } = useParams();
+interface Props{
+    params: {
+        id: string
+    }
+}
+
+export function generateMetadata({params}: Props): Metadata{
+    try {
+        const {id} = params; 
+        return {
+            title: ` ${id} - product detail`,
+            description: `Product Detail{id}`
+        }
+    } catch (error) {
+        return {
+            title: `Error product `,
+            description: `Product Detail error`
+        }
+        
+    }
+}
+
+export default function UserDetailPage({params}: Props) {
+  const id = parseInt(params.id)
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +37,7 @@ export default function UserDetailPage() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await api.get(`/users/${id}`);
+        const response = await api.get(`/api/users/${id}`);
         setUser(response.data);
       } catch (err) {
         setError('No se pudo cargar la información del usuario.');
@@ -23,7 +46,9 @@ export default function UserDetailPage() {
       }
     };
 
-    if (id) fetchUser();
+     if (id) {
+      fetchUser();
+    }
   }, [id]);
 
   return (

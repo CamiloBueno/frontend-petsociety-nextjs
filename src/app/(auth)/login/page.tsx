@@ -30,7 +30,7 @@ export default function LoginPage() {
       Cookies.set('role', role, { expires: 1, path: '/' });
 
       
-      if (role === 'owner') router.push('/owners');
+      if (role === 'owner') router.push(`/owners/${user.id}`);
       else if (role === 'vet') router.push('/vets');
       else if (role === 'admin') router.push('/admin');
     } catch (err: any) {
