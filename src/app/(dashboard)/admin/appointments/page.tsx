@@ -36,7 +36,7 @@ export default function AppointmentsPage() {
           {appointment.map((appoint) => (
             <li
               key={appoint.id}
-              className="p-4 border rounded-lg shadow-sm bg-white hover:shadow-md transition"
+              className="p-4 border rounded-lg shadow-sm bg-gray-600 hover:shadow-md transition"
             >
               <h2 className="text-xl font-semibold">{appoint.doctorId}</h2>
               <p>Paciente: {appoint.petId}</p>

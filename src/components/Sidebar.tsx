@@ -25,6 +25,7 @@ export default function Sidebar() {
             <Link href="/admin">Panel Inicial</Link>
             <Link href="/admin/appointments">Citas</Link>
             <Link href="/admin/owners">Users</Link>
+            <Link href="/admin/pets">Mascotas</Link>
           </>
         )}
 
