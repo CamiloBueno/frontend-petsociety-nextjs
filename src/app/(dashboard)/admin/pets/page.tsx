@@ -46,11 +46,11 @@ export default function PetsPage() {
               key={pet.id}
               className="p-4 border rounded-lg shadow-sm bg-gray-600 hover:shadow-md transition"
             >
-              <Link href={`/vets/pets/${pet.id}`} className="block">
+              <Link href={`/admin/pets/${pet.id}`} className="block">
                 <h2 className="text-xl font-semibold">{pet.name}</h2>
                 <p>Especie: {pet.species}</p>
                 <p>Edad: {pet.age} años</p>
-                <p>Dueño: {pet.ownerName}</p>
+                <p>Dueño: {pet.ownerId}</p>
               </Link>
             </li>
           ))}

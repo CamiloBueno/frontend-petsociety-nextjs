@@ -1,7 +1,10 @@
 export interface Pet {
-  id: string;
-  name: string;
-  species: string;
-  age: number;
-  ownerName: string;
-}
+    id: string;
+    name: string;
+    species: string;
+    breed: string;
+    size: string;
+    age: number;
+    ownerId: string;
+  }
+  
