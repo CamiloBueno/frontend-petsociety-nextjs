@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import UserDetailClient from '@/components/users/UserDetailClient'; // asegúrate de que el path sea correcto
+import UserDetailClient from '@/components/details/UserDetailClient'; // asegúrate de que el path sea correcto
 
 interface Props {
   params: { id: string };

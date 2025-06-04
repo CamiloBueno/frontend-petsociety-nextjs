@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import PetDetailClient from '@/components/pets/PetDetailClient'; 
+import PetDetailClient from '@/components/details/PetDetailClient'; 
 
 interface Props {
   params: { id: string };
