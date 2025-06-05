@@ -1,52 +1,18 @@
-'use client';
+import { Metadata } from 'next';
+import UserDetailClient from '@/components/details/UserDetailClient'; // asegúrate de que el path sea correcto
 
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import api from '@/lib/api';
-import { User } from '@/interfaces/users';
+interface Props {
+  params: { id: string };
+}
 
-export default function UserDetailPage() {
-  const { id } = useParams();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = params;
+  return {
+    title: `${id} - Información del usuario`,
+    description: `Detalle del usuario con ID ${id}`,
+  };
+}
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const response = await api.get(`/users/${id}`);
-        setUser(response.data);
-      } catch (err) {
-        setError('No se pudo cargar la información del usuario.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (id) fetchUser();
-  }, [id]);
-
-  return (
-    <div className="p-8">
-      {loading && <p>Cargando información del usuario...</p>}
-      {error && <p className="text-red-500">{error}</p>}
-
-      {user && (
-        <div className="max-w-md mx-auto p-6 bg-white shadow-lg rounded-lg">
-          <h1 className="text-3xl font-bold mb-4">
-            {user.name} {user.lastname}
-          </h1>
-          <p>
-            <strong>Correo:</strong> {user.email}
-          </p>
-          <p>
-            <strong>Dirección:</strong> {user.address}
-          </p>
-          <p>
-            <strong>Teléfono:</strong> {user.phone}
-          </p>
-        </div>
-      )}
-    </div>
-  );
+export default async function Page({ params }: Props) {
+  return <UserDetailClient id={params.id} />;
 }

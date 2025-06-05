@@ -30,6 +30,12 @@ export default function PetsPage() {
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-6">Lista de Mascotas</h1>
 
+      <Link href="/vets/pets/create" className="text-white">
+        <button className="mb-4 px-4 py-2 bg-green-300 text-white rounded-lg hover:bg-blue-300 transition">
+          Crear Nuevo Mascotas
+        </button>
+      </Link>
+
       {loading && <p>Cargando mascotas...</p>}
       {error && <p className="text-red-500">{error}</p>}
 
@@ -38,13 +44,13 @@ export default function PetsPage() {
           {pets.map((pet) => (
             <li
               key={pet.id}
-              className="p-4 border rounded-lg shadow-sm bg-white hover:shadow-md transition"
+              className="p-4 border rounded-lg shadow-sm bg-gray-600 hover:shadow-md transition"
             >
               <Link href={`/vets/pets/${pet.id}`} className="block">
                 <h2 className="text-xl font-semibold">{pet.name}</h2>
                 <p>Especie: {pet.species}</p>
                 <p>Edad: {pet.age} años</p>
-                <p>Dueño: {pet.ownerName}</p>
+                <p>Dueño: {pet.ownerId}</p>
               </Link>
             </li>
           ))}
