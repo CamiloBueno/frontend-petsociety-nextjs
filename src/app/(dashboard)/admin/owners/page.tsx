@@ -4,12 +4,16 @@ import React, { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { User } from '@/interfaces/users';
 import Link from 'next/link';
+import { useGetUsersQuery } from '@/services/user.service';
 
 export default function PetsPage() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: users, error, isLoading } = useGetUsersQuery(null);
+  //const [users, setUsers] = useState<User[]>([]);
+  //const [loading, setLoading] = useState(true);
+  console.log(users);
+  //const [error, setError] = useState<string | null>(null);
 
+  /*
   useEffect(() => {
     const fetchPets = async () => {
       try {
@@ -24,6 +28,7 @@ export default function PetsPage() {
 
     fetchPets();
   }, []);
+  */
 
   return (
     <div className="p-8">
@@ -35,12 +40,17 @@ export default function PetsPage() {
         </button>
       </Link>
       
-      {loading && <p>Cargando...</p>}
-      {error && <p className="text-red-500">{error}</p>}
+      {isLoading && <p>Cargando...</p>}
+      {error && (<p className="text-red-500">
+            {typeof error === 'string'? error: 'status' in error
+            ? `Error ${error.status}: ${JSON.stringify(error.data)}`
+            : error?.message || 'Ocurrió un error'}
+        </p>
+      )}
 
-      {!loading && !error && (
+      {!isLoading && !error && (
         <ul className="space-y-4">
-          {users.map((user) => (
+          {users?.map((user) => (
             <li
               key={user.id}
               className="p-4 border rounded-lg shadow-sm bg-gray-600 hover:shadow-md transition"
