@@ -19,7 +19,22 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    dispatch(login({ email, password }));
+    dispatch(login({ email, password })).
+      then((result) => {
+        if (result.payload !== null) {
+          const { token, role, id } = result.payload;
+          if (role === 'owner') {
+
+            router.push(`/owners/${id}`);
+          }
+          else if (role === 'vet') {
+            router.push('/vets');
+          }
+          else if (role === 'admin') {
+            router.push('/admin');
+          }
+        }
+      })
 
     /*try {
       

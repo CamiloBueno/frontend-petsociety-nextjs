@@ -17,7 +17,7 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<any> {
-    const response = await this.axios.post('/auth/login', {
+    const response = await this.axios.post('/api/auth/login', {
       email,
       password,
     });
@@ -26,16 +26,14 @@ export class AuthService {
 
     Cookies.set('token', token);
     Cookies.set('role', user.roles[0]); // Usa el primer rol
-    Cookies.set('email', user.email);
     Cookies.set('userId', user.id);
 
-    return { role: user.roles[0], token };
+    return { role: user.roles[0], token, id: user.id };
   }
 
   logout() {
     Cookies.remove('token');
     Cookies.remove('role');
-    Cookies.remove('email');
     Cookies.remove('userId');
     window.location.href = '/login';
   }
