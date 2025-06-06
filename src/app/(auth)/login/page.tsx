@@ -1,21 +1,27 @@
 // src/app/(auth)/login/page.tsx
 'use client';
 
+import { useDispatch, useSelector } from 'react-redux';
+import { login } from '@/store/authSlice';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import api from '@/lib/api';
 import { Button } from '@/components/Button';
+import type { AppDispatch } from '@/store/store';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+  const { isAuthenticated, loading, error } = useSelector((state: any) => state.auth);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    dispatch(login({ email, password }));
 
-    try {
+    /*try {
       
       const response = await api.post('/api/auth/login', {
         email,
@@ -36,7 +42,7 @@ export default function LoginPage() {
     } catch (err: any) {
       console.error('Login failed:', err.response?.data || err.message);  
       alert('Login failed. Please check your credentials.');
-    }
+    }*/
   };
 
   return (

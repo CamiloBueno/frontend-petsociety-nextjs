@@ -1,7 +1,6 @@
-export const metadata = {
- title: 'PetSociety',
- description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Veniam, error! Provident dicta voluptatem, accusantium placeat perspiciatis voluptatum ratione voluptas consectetur maxime quam quis? Dolores voluptatibus veniam natus, nemo veritatis voluptatum',
-};
+'use client';
+import { Providers } from '@/redux/provider';
+
 export default function MainLayout({
  children
 }: {
@@ -9,7 +8,7 @@ export default function MainLayout({
 }) {
   return (
     <>
-      <div>{children}</div>
+      <div><Providers>{children}</Providers></div>
     </>
   );
 }
