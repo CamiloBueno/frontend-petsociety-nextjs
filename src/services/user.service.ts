@@ -21,7 +21,27 @@ export const userApi = createApi({
     getUserById: builder.query<UserType, { id: string }>({
       query: ({ id }) => `users/${id}`,
     }),
+    createUser: builder.mutation<UserType, Partial<UserType>>({
+      query: (newUser) => ({
+        url: 'users',
+        method: 'POST',
+        body: newUser,
+      }),
+    }),
+    updateUser: builder.mutation<UserType, { id: string; data: Partial<UserType> }>({
+      query: ({ id, data }) => ({
+        url: `users/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+    }),
+    deleteUser: builder.mutation<void, string>({
+        query: (id) => ({
+        url: `users/${id}`,
+        method: 'DELETE',
+        }),
+    }),
   }),
 });
 
-export const { useGetUsersQuery, useGetUserByIdQuery } = userApi;
+export const {useGetUsersQuery, useGetUserByIdQuery, useCreateUserMutation, useUpdateUserMutation, useDeleteUserMutation} = userApi;

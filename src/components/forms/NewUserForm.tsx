@@ -1,19 +1,51 @@
 'use client';
 
 import { useForm } from 'react-hook-form';
-import { User} from '@/interfaces/users';
-import api from '@/lib/api';
+import { User } from '@/interfaces/users';
+import {
+  useCreateUserMutation,
+  useUpdateUserMutation,
+} from '@/services/user.service';
+import React from 'react';
 
 type UserFormData = Omit<User, 'id'>;
 
-export default function UserForm() {
-  const { register, handleSubmit, reset } = useForm<UserFormData>();
+type Props = {
+  user?: User; // Si se pasa, se trata de edición
+};
 
-  const onSubmit = (data: UserFormData) => {
+export default function UserForm({ user }: Props) {
+  const { register, handleSubmit, reset, setValue } = useForm<UserFormData>();
+  const [createUser] = useCreateUserMutation();
+  const [updateUser] = useUpdateUserMutation();
 
-    let result = api.post('/api/users',data);
+  // Si se está editando, rellenar los campos al cargar el componente
+  React.useEffect(() => {
+    if (user) {
+      setValue('name', user.name);
+      setValue('lastname', user.lastname);
+      setValue('email', user.email);
+      setValue('address', user.address);
+      setValue('phone', user.phone);
+      setValue('roles', user.roles);
+      // No se recomienda llenar el campo de password en edición
+    }
+  }, [user, setValue]);
 
-    reset();
+  const onSubmit = async (data: UserFormData) => {
+    try {
+      if (user) {
+        await updateUser({ id: user.id, data }).unwrap();
+        alert('Usuario actualizado con éxito');
+      } else {
+        await createUser(data).unwrap();
+        alert('Usuario creado con éxito');
+      }
+      reset();
+    } catch (err) {
+      console.error(err);
+      alert('Error al guardar el usuario');
+    }
   };
 
   return (
@@ -63,18 +95,20 @@ export default function UserForm() {
         <option value="vet">Veterinario</option>
       </select>
 
-      <input
-        type="password"
-        {...register('password', { required: true })}
-        placeholder="Contraseña"
-        className="w-full px-4 py-2 border rounded-md shadow-sm text-gray-800"
-      />
+      {!user && (
+        <input
+          type="password"
+          {...register('password', { required: true })}
+          placeholder="Contraseña"
+          className="w-full px-4 py-2 border rounded-md shadow-sm text-gray-800"
+        />
+      )}
 
       <button
         type="submit"
         className="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 transition"
       >
-        Registrar Usuario
+        {user ? 'Actualizar Usuario' : 'Registrar Usuario'}
       </button>
     </form>
   );
