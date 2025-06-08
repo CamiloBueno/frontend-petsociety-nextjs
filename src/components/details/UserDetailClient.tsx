@@ -2,37 +2,42 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '@/store/store';
+import { getUserById, updateUser, deleteUser } from '@/feature/usersSlice';
 import { User } from '@/interfaces/users';
-import {
-  useGetUserByIdQuery,
-  useUpdateUserMutation,
-  useDeleteUserMutation,
-} from '@/services/user.service';
+import Link from 'next/link';
 
 export default function UserDetailClient({ id }: { id: string }) {
+  const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
-  const { data: userData, isLoading, isError } = useGetUserByIdQuery({id});
-  const [updateUser] = useUpdateUserMutation();
-  const [deleteUser] = useDeleteUserMutation();
+  const { user, loading, error } = useSelector((state: RootState) => state.users);
 
-  const [user, setUser] = useState<User | null>(null);
+  const [formUser, setFormUser] = useState<User | null>(null);
 
   useEffect(() => {
-    if (userData) {
-      setUser(userData);
-    }
-  }, [userData]);
+    dispatch(getUserById(id));
+  }, [dispatch, id]);
+
+  useEffect(() => {
+    if (user) setFormUser(user);
+  }, [user]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!user) return;
+    if (!formUser) return;
     const { name, value } = e.target;
-    setUser({ ...user, [name]: value });
+    setFormUser({ ...formUser, [name]: value });
+  };
+
+  const handleRoleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (!formUser) return;
+    setFormUser({ ...formUser, roles: [e.target.value] });
   };
 
   const handleUpdate = async () => {
-    if (!user) return;
+    if (!formUser) return;
     try {
-      await updateUser({ id, data: user }).unwrap();
+      await dispatch(updateUser({ id, data: formUser })).unwrap();
       alert('Usuario actualizado correctamente');
       router.push('/admin/owners');
     } catch (err) {
@@ -44,9 +49,8 @@ export default function UserDetailClient({ id }: { id: string }) {
   const handleDelete = async () => {
     const confirmed = confirm('¿Estás seguro de eliminar este usuario?');
     if (!confirmed) return;
-
     try {
-      await deleteUser(id).unwrap();
+      await dispatch(deleteUser(id)).unwrap();
       alert('Usuario eliminado correctamente');
       router.push('/admin/owners');
     } catch (err) {
@@ -55,17 +59,20 @@ export default function UserDetailClient({ id }: { id: string }) {
     }
   };
 
-  if (isLoading) return <p className="p-8">Cargando...</p>;
-  if (isError || !user) return <p className="p-8 text-red-500">Error al cargar el usuario</p>;
+  if (loading) return <p className="p-8">Cargando...</p>;
+  if (error || !formUser) return <p className="p-8 text-red-500">Error al cargar el usuario</p>;
 
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Editar Usuario</h1>
+      <Link href="/admin/owners" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
+            ← Volver a la lista de usuarios
+      </Link>
       <div className="space-y-4">
         <input
           type="text"
           name="name"
-          value={user.name}
+          value={formUser.name}
           onChange={handleInputChange}
           className="w-full border border-gray-300 p-2 rounded text-black"
           placeholder="Nombre"
@@ -73,7 +80,7 @@ export default function UserDetailClient({ id }: { id: string }) {
         <input
           type="text"
           name="lastname"
-          value={user.lastname}
+          value={formUser.lastname}
           onChange={handleInputChange}
           className="w-full border border-gray-300 p-2 rounded text-black"
           placeholder="Apellido"
@@ -81,7 +88,7 @@ export default function UserDetailClient({ id }: { id: string }) {
         <input
           type="email"
           name="email"
-          value={user.email}
+          value={formUser.email}
           onChange={handleInputChange}
           className="w-full border border-gray-300 p-2 rounded text-black"
           placeholder="Correo"
@@ -89,7 +96,7 @@ export default function UserDetailClient({ id }: { id: string }) {
         <input
           type="text"
           name="address"
-          value={user.address}
+          value={formUser.address}
           onChange={handleInputChange}
           className="w-full border border-gray-300 p-2 rounded text-black"
           placeholder="Dirección"
@@ -97,21 +104,17 @@ export default function UserDetailClient({ id }: { id: string }) {
         <input
           type="text"
           name="phone"
-          value={user.phone}
+          value={formUser.phone}
           onChange={handleInputChange}
           className="w-full border border-gray-300 p-2 rounded text-black"
           placeholder="Teléfono"
         />
         <select
           name="roles"
-          value={user.roles[0]} // asumimos un solo rol
-          onChange={(e) =>
-            setUser({
-              ...user,
-              roles: [e.target.value], // actualizamos con un solo rol
-            })
-          }
-          className="w-full border border-gray-300 p-2 rounded text-black">
+          value={formUser.roles[0] || ''}
+          onChange={handleRoleChange}
+          className="w-full border border-gray-300 p-2 rounded text-black"
+        >
           <option value="">Selecciona un rol</option>
           <option value="owner">Dueño de mascotas</option>
           <option value="vet">Veterinario</option>

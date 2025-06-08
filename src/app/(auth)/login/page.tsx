@@ -2,7 +2,7 @@
 'use client';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { login } from '@/store/authSlice';
+import { login } from '@/feature/authSlice';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
@@ -21,7 +21,7 @@ export default function LoginPage() {
     e.preventDefault();
     dispatch(login({ email, password })).
       then((result) => {
-        if (result.payload !== null) {
+        if (result.payload) {
           const { token, role, id } = result.payload;
           if (role === 'owner') {
 
@@ -35,29 +35,6 @@ export default function LoginPage() {
           }
         }
       })
-
-    /*try {
-      
-      const response = await api.post('/api/auth/login', {
-        email,
-        password,
-      });
-
-      const { token, user } = response.data;
-
-      
-      Cookies.set('token', token, { expires: 1, path: '/' });
-      const role = user.roles[0];
-      Cookies.set('role', role, { expires: 1, path: '/' });
-
-      
-      if (role === 'owner') router.push(`/owners/${user.id}`);
-      else if (role === 'vet') router.push('/vets');
-      else if (role === 'admin') router.push('/admin');
-    } catch (err: any) {
-      console.error('Login failed:', err.response?.data || err.message);  
-      alert('Login failed. Please check your credentials.');
-    }*/
   };
 
   return (

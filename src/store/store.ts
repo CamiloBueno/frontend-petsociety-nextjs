@@ -1,12 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { userApi } from '@/services/user.service';
 import { setupListeners } from '@reduxjs/toolkit/query';
-import authReducer from './authSlice';
+import authReducer from '../feature/authSlice';
+import usersReducer from '../feature/usersSlice';
 
 export const store = configureStore({
   reducer: {
     [userApi.reducerPath]: userApi.reducer,
     auth: authReducer,
+    users: usersReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(userApi.middleware),
