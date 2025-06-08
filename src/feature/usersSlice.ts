@@ -21,6 +21,25 @@ export const getAllUsers = createAsyncThunk(
     }
 );
 
+export const getAllOwners = createAsyncThunk(
+    'users/getAllOwners',
+    async (_, { rejectWithValue, getState }) => {
+        try {
+            const state: any = getState();
+            const token = state.auth?.token;
+
+            const response = await api.get('/api/users/user/owner', {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            return response.data;
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.message || 'Failed to fetch owners');
+        }
+    }
+);
+
 export const getUserById = createAsyncThunk(
     'users/getUserById',
     async (id: string, { rejectWithValue, getState }) => {
@@ -123,6 +142,19 @@ const usersSlice = createSlice({
                 state.error = null;
             })
             .addCase(getAllUsers.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload as string;
+            })
+            .addCase(getAllOwners.pending, (state) => { // Get All Owners
+                state.loading = true;
+                state.error = null;
+            })
+            .addCase(getAllOwners.fulfilled, (state, action) => {
+                state.loading = false;
+                state.users = action.payload;
+                state.error = null;
+            })
+            .addCase(getAllOwners.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload as string;
             })
