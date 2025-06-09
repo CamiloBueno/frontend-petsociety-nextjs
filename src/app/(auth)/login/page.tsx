@@ -22,10 +22,10 @@ export default function LoginPage() {
     dispatch(login({ email, password })).
       then((result) => {
         if (result.payload) {
-          const { token, role, id } = result.payload;
+          const { role}  = result.payload;
           if (role === 'owner') {
 
-            router.push(`/owners/${id}`);
+            router.push('/owners/');
           }
           else if (role === 'vet') {
             router.push('/vets');
