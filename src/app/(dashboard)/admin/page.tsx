@@ -3,11 +3,13 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/Button';
+import { RequireAuth } from '@/components/RequireAuth';
 
 export default function AdminPage() {
   const router = useRouter();
 
   return (
+    <RequireAuth allowedRoles={['admin']}>
     <div className="w-screen h-screen flex items-center justify-center bg-gray-100">
       <div className="flex space-x-6">
         <Button
@@ -30,5 +32,6 @@ export default function AdminPage() {
         </Button>
       </div>
     </div>
+    </RequireAuth>
   );
 }

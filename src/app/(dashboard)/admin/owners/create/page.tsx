@@ -1,10 +1,12 @@
 'use client';
 
 import UserForm from '@/components/forms/NewUserForm';
+import { RequireAuth } from '@/components/RequireAuth';
 import Link from 'next/link';
 
 export default function CreateUserPage() {
   return (
+    <RequireAuth allowedRoles={['admin']}>
     <div className="min-h-screen bg-white px-6 py-10">
       <div className="max-w-3xl mx-auto">
         <div className="mb-6">
@@ -18,5 +20,6 @@ export default function CreateUserPage() {
         <UserForm />
       </div>
     </div>
+    </RequireAuth>
   );
 }

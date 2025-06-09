@@ -6,6 +6,7 @@ import { User } from '@/interfaces/users';
 import Link from 'next/link';
 import { getAllOwners } from '@/feature/usersSlice';
 import { RootState, AppDispatch } from '@/store/store';
+import { RequireAuth } from '@/components/RequireAuth';
 
 export default function PetsPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -16,6 +17,7 @@ export default function PetsPage() {
   }, [dispatch]);
 
    return (
+    <RequireAuth allowedRoles={['vet']}>
     <div className="p-8">
       <h1 className="text-3xl font-bold text-gray-600 mb-6">Lista de Usuarios</h1>
       
@@ -40,5 +42,6 @@ export default function PetsPage() {
         </ul>
       )}
     </div>
+    </RequireAuth>
   );
 }

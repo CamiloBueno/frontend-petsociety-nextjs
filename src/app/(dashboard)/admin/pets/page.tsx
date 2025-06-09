@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/store/store';
 import { getAllPets } from '@/feature/petsSlice';
+import { RequireAuth } from '@/components/RequireAuth';
 
 export default function PetsPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -15,6 +16,7 @@ export default function PetsPage() {
   }, [dispatch]);
 
   return (
+    <RequireAuth allowedRoles={['admin']}>
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-6">Lista de Mascotas</h1>
 
@@ -45,5 +47,6 @@ export default function PetsPage() {
         </ul>
       )}
     </div>
+    </RequireAuth>
   );
 }

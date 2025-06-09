@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getAllAppointments } from '@/feature/appointmentsSlice';
 import { RootState, AppDispatch } from '@/store/store';
 import Link from 'next/link';
+import { RequireAuth } from '@/components/RequireAuth';
 
 export default function AppointmentsPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -15,6 +16,7 @@ export default function AppointmentsPage() {
   }, [dispatch]);
 
   return (
+    <RequireAuth allowedRoles={['admin']}>
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-6">Lista de Citas</h1>
 
@@ -48,5 +50,6 @@ export default function AppointmentsPage() {
         </ul>
       )}
     </div>
+    </RequireAuth>
   );
 }
