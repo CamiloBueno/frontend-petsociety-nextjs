@@ -18,6 +18,22 @@ export const getAllPets = createAsyncThunk(
   }
 );
 
+export const getPetsByOwner = createAsyncThunk(
+  'pets/getPetsByOwner',
+  async (ownerId: string, { rejectWithValue, getState }) => {
+    try {
+      const state: any = getState();
+      const token = state.auth?.token;
+      const response = await api.get(`/api/pets/owner/${ownerId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch pets by owner');
+    }
+  }
+);
+
 export const getPetById = createAsyncThunk(
   'pets/getPetById',
   async (id: string, { rejectWithValue, getState }) => {
@@ -130,6 +146,20 @@ const petsSlice = createSlice({
         state.error = null;
       })
       .addCase(getAllPets.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      // Get pets by owner
+      .addCase(getPetsByOwner.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getPetsByOwner.fulfilled, (state, action) => {
+        state.loading = false;
+        state.pets = action.payload;
+        state.error = null;
+      })
+      .addCase(getPetsByOwner.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })

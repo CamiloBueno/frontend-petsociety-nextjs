@@ -132,12 +132,14 @@ export default function PetDetailClient({ id }: { id: string }) {
       </div>
 
       <div className="mt-6 flex gap-4">
+        {(theRole === 'admin' || theRole === 'vets') && (
         <button
           onClick={handleUpdate}
           className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md text-white"
         >
           Actualizar
         </button>
+        )}
         {theRole === 'admin' && (
         <button
           onClick={handleDelete}
