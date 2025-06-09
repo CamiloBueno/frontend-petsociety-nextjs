@@ -7,11 +7,15 @@ import { getAppointmentById, updateAppointment, deleteAppointment } from '@/feat
 import { getAllOwners, getAllUsers } from '@/feature/usersSlice';
 import { getAllPets } from '@/feature/petsSlice';
 import { RootState, AppDispatch } from '@/store/store';
+import Link from 'next/link';
 
 export default function AppointmentDetailClient({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
 
+  const { user: u, token, role} = useSelector((state: RootState) => state.auth);
+  const theRole = (role === 'vet') ? 'vets' : (role === 'owner') ? 'owners' : 'admin';
+  
   const { appointment, loading, error } = useSelector((state: RootState) => state.appointments);
   const allUsers = useSelector((state: RootState) => state.users.users);
 
@@ -66,7 +70,7 @@ export default function AppointmentDetailClient({ id }: { id: string }) {
       };
       await dispatch(updateAppointment({ id, data: appointmentData })).unwrap();
       alert('Cita actualizada correctamente');
-      router.push('/admin/appointments');
+      router.push(`/${theRole}/appointments`);
     } catch (err) {
       alert('No se pudo actualizar la cita.');
     }
@@ -78,7 +82,7 @@ export default function AppointmentDetailClient({ id }: { id: string }) {
     try {
       await dispatch(deleteAppointment(id)).unwrap();
       alert('Cita eliminada correctamente');
-      router.push('/admin/appointments');
+      router.push(`/${theRole}/appointments`);
     } catch (err) {
       alert('No se pudo eliminar la cita.');
     }
@@ -90,6 +94,9 @@ export default function AppointmentDetailClient({ id }: { id: string }) {
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Editar Cita</h1>
+      <Link href="/admin/appointments" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
+            ← Volver a la lista de citas
+          </Link>
       <div className="space-y-4">
         <input
           type="date"
@@ -157,12 +164,14 @@ export default function AppointmentDetailClient({ id }: { id: string }) {
         >
           Actualizar
         </button>
+        {          role === 'admin' && (
         <button
           onClick={handleDelete}
           className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-white"
         >
           Eliminar
         </button>
+        )}
       </div>
     </div>
   );

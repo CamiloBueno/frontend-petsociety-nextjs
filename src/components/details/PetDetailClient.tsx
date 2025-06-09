@@ -13,6 +13,10 @@ import { User } from '@/interfaces/users';
 export default function PetDetailClient({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
+
+  const { user: u, token, role} = useSelector((state: RootState) => state.auth);
+  const theRole = (role === 'vet') ? 'vets' : (role === 'owner') ? 'owners' : 'admin';
+
   const { pet, loading, error } = useSelector((state: RootState) => state.pets);
   const { users: owners, loading: ownersLoading, error: ownersError } = useSelector((state: RootState) => state.users);
 
@@ -134,12 +138,14 @@ export default function PetDetailClient({ id }: { id: string }) {
         >
           Actualizar
         </button>
+        {theRole === 'admin' && (
         <button
           onClick={handleDelete}
           className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-white"
         >
           Eliminar
         </button>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,10 @@ import Link from 'next/link';
 export default function UserDetailClient({ id }: { id: string }) {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
+
+  const { user: u, token, role} = useSelector((state: RootState) => state.auth);
+  const theRole = (role === 'vet') ? 'vets' : (role === 'owner') ? 'owners' : 'admin';
+
   const { user, loading, error } = useSelector((state: RootState) => state.users);
 
   const [formUser, setFormUser] = useState<User | null>(null);
@@ -39,7 +43,7 @@ export default function UserDetailClient({ id }: { id: string }) {
     try {
       await dispatch(updateUser({ id, data: formUser })).unwrap();
       alert('Usuario actualizado correctamente');
-      router.push('/admin/owners');
+      router.push(`/${theRole}/owners`);
     } catch (err) {
       alert('No se pudo actualizar el usuario.');
       console.error(err);
@@ -52,7 +56,7 @@ export default function UserDetailClient({ id }: { id: string }) {
     try {
       await dispatch(deleteUser(id)).unwrap();
       alert('Usuario eliminado correctamente');
-      router.push('/admin/owners');
+      router.push(`/${theRole}/owners`);
     } catch (err) {
       alert('No se pudo eliminar el usuario.');
       console.error(err);
@@ -129,12 +133,14 @@ export default function UserDetailClient({ id }: { id: string }) {
         >
           Actualizar
         </button>
+        {theRole === 'admin' && (
         <button
           onClick={handleDelete}
           className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-white"
         >
           Eliminar
         </button>
+        )}
       </div>
     </div>
   );

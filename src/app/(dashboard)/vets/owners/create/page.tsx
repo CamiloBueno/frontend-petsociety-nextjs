@@ -10,7 +10,7 @@ export default function CreateUserPage() {
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-800">Crear Nuevo Usuario</h1>
           <p className="text-gray-600 mt-1">Llena los campos para registrar un nuevo usuario.</p>
-          <Link href="/admin/owners" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
+          <Link href="/vets/owners" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
             ← Volver a la lista de usuarios
           </Link>
         </div>

@@ -1,29 +1,18 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import api from '@/lib/api';
-import { Appointment } from '@/interfaces/appointments';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { getAllAppointments } from '@/feature/appointmentsSlice';
+import { RootState, AppDispatch } from '@/store/store';
 import Link from 'next/link';
 
 export default function AppointmentsPage() {
-  const [appointment, setAppoint] = useState<Appointment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
+  const { appointments, loading, error } = useSelector((state: RootState) => state.appointments);
 
   useEffect(() => {
-    const fetchAppointment = async () => {
-      try {
-        const response = await api.get('/api/appointments');
-        setAppoint(response.data);
-      } catch (err) {
-        setError('Error al cargar las citas');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAppointment();
-  }, []);
+    dispatch(getAllAppointments());
+  }, [dispatch]);
 
   return (
     <div className="p-8">
@@ -40,16 +29,19 @@ export default function AppointmentsPage() {
 
       {!loading && !error && (
         <ul className="space-y-4">
-          {appointment.map((appoint) => (
+          {appointments.map((appoint) => (
             <li
               key={appoint.id}
               className="p-4 border rounded-lg shadow-sm bg-gray-600 hover:shadow-md transition"
             >
               <Link href={`/vets/appointments/${appoint.id}`} className="block">
-                <h2 className="text-xl font-semibold">{appoint.date instanceof Date? appoint.date.toLocaleDateString(): appoint.date}</h2>
-                <p>Especie: {appoint.petId}</p>
-                <p>Dueño: {appoint.doctorId}</p>
-
+                <h2 className="text-xl font-semibold">
+                  {appoint.date instanceof Date
+                    ? appoint.date.toLocaleDateString()
+                    : appoint.date}
+                </h2>
+                <p>Mascota: {appoint.petId}</p>
+                <p>Doctor: {appoint.doctorId}</p>
               </Link>
             </li>
           ))}

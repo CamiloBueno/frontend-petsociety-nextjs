@@ -1,30 +1,18 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import api from '@/lib/api';
-import { Pet } from '@/interfaces/pets';
 import Link from 'next/link';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '@/store/store';
+import { getAllPets } from '@/feature/petsSlice';
 
 export default function PetsPage() {
-  const [pets, setPets] = useState<Pet[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
+  const { pets, loading, error } = useSelector((state: RootState) => state.pets);
 
   useEffect(() => {
-    const fetchPets = async () => {
-      try {
-        // Now calls http://localhost:3000/api/pets
-        const response = await api.get('/api/pets');
-        setPets(response.data);
-      } catch (err) {
-        setError('Error al cargar las mascotas');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPets();
-  }, []);
+    dispatch(getAllPets());
+  }, [dispatch]);
 
   return (
     <div className="p-8">
