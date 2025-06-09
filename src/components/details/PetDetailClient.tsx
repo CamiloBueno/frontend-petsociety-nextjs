@@ -43,7 +43,7 @@ export default function PetDetailClient({ id }: { id: string }) {
       const { id: _id, ...petData } = formPet;
       await dispatch(updatePet({ id, data: petData })).unwrap();
       alert('Mascota actualizada correctamente');
-      router.push('/admin/pets');
+      router.push(`/${theRole}/pets`);
     } catch (err) {
       alert('No se pudo actualizar la mascota.');
     }
@@ -55,7 +55,7 @@ export default function PetDetailClient({ id }: { id: string }) {
     try {
       await dispatch(deletePet(id)).unwrap();
       alert('Mascota eliminada correctamente');
-      router.push('/admin/pets');
+      router.push(`/${theRole}/pets`);
     } catch (err) {
       alert('No se pudo eliminar la mascota.');
     }
@@ -67,7 +67,7 @@ export default function PetDetailClient({ id }: { id: string }) {
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Editar Mascota</h1>
-      <Link href="/admin/pets" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
+      <Link href={`/${theRole}/pets`} className="text-blue-600 hover:underline text-sm mt-2 inline-block">
         ← Volver a la lista de mascotas
       </Link>
       <div className="space-y-4">

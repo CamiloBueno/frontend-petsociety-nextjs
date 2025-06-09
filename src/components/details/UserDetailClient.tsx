@@ -69,7 +69,7 @@ export default function UserDetailClient({ id }: { id: string }) {
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Editar Usuario</h1>
-      <Link href="/admin/owners" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
+      <Link href={`/${theRole}/owners`} className="text-blue-600 hover:underline text-sm mt-2 inline-block">
             ← Volver a la lista de usuarios
       </Link>
       <div className="space-y-4">
