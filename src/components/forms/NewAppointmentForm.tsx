@@ -2,7 +2,11 @@
 
 import { useForm } from 'react-hook-form';
 import { useEffect, useState } from 'react';
-import api from '@/lib/api';
+import { useDispatch, useSelector } from 'react-redux';
+import { getAllOwners, getAllUsers } from '@/feature/usersSlice';
+import { getAllPets } from '@/feature/petsSlice';
+import { createAppointment } from '@/feature/appointmentsSlice';
+import { AppDispatch, RootState } from '@/store/store';
 
 interface AppointmentFormData {
   date: string;
@@ -12,64 +16,40 @@ interface AppointmentFormData {
   ownerId: string;
 }
 
-interface User {
-  id: string;
-  name: string;
-  lastname: string;
-}
+export default function NewAppointmentForm() {
+  const { register, handleSubmit, reset, watch, setValue } = useForm<AppointmentFormData>();
+  const dispatch = useDispatch<AppDispatch>();
 
-interface Pet {
-  id: string;
-  name: string;
-}
+  // Trae todos los usuarios y filtra por rol
+  const allUsers = useSelector((state: RootState) => state.users.users);
+  const owners = allUsers.filter(u => u.roles?.includes('owner'));
+  const doctors = allUsers.filter(u => u.roles?.includes('vet'));
 
-export default function AppointmentForm() {
-  const { register, handleSubmit, watch, reset } = useForm<AppointmentFormData>();
-  const [owners, setOwners] = useState<User[]>([]);
-  const [vets, setVets] = useState<User[]>([]);
-  const [pets, setPets] = useState<Pet[]>([]);
+  const { pets } = useSelector((state: RootState) => state.pets);
+  const { loading, error } = useSelector((state: RootState) => state.appointments);
 
   const selectedOwnerId = watch('ownerId');
 
   useEffect(() => {
-    const fetchOwnersAndVets = async () => {
-      try {
-        const [ownersRes, vetsRes] = await Promise.all([
-          api.get('/api/users/user/owner'),
-          api.get('/api/users/user/vet'),
-        ]);
-        setOwners(ownersRes.data);
-        setVets(vetsRes.data);
-      } catch (err) {
-        console.error('Error al cargar dueños o veterinarios', err);
-      }
-    };
+    dispatch(getAllUsers());
+    dispatch(getAllPets());
+  }, [dispatch]);
 
-    fetchOwnersAndVets();
-  }, []);
+  const filteredPets = pets.filter((pet) => pet.ownerId === selectedOwnerId);
 
   useEffect(() => {
-    if (!selectedOwnerId) return;
-
-    const fetchPets = async () => {
-      try {
-        const res = await api.get(`/api/pets/owner/${selectedOwnerId}`);
-        setPets(res.data);
-      } catch (err) {
-        console.error('Error al cargar mascotas del dueño', err);
-        setPets([]);
-      }
-    };
-
-    fetchPets();
-  }, [selectedOwnerId]);
+    setValue('petId', '');
+  }, [selectedOwnerId, setValue]);
 
   const onSubmit = async (data: AppointmentFormData) => {
     try {
-      await api.post('/api/appointments', data);
+      const appointmentData = {
+        ...data,
+        date: new Date(`${data.date}T${data.time}`),
+      };
+      await dispatch(createAppointment(appointmentData)).unwrap();
       alert('Cita registrada con éxito');
       reset();
-      setPets([]);
     } catch (err) {
       alert('Error al registrar la cita');
     }
@@ -82,7 +62,6 @@ export default function AppointmentForm() {
         {...register('date', { required: true })}
         className="w-full px-4 py-2 border rounded-md shadow-sm text-gray-800"
       />
-
       <input
         type="time"
         {...register('time', { required: true })}
@@ -104,10 +83,10 @@ export default function AppointmentForm() {
       <select
         {...register('petId', { required: true })}
         className="w-full px-4 py-2 border rounded-md shadow-sm text-gray-800"
-        disabled={!selectedOwnerId || pets.length === 0}
+        disabled={!selectedOwnerId}
       >
         <option value="">Seleccionar mascota</option>
-        {pets.map((pet) => (
+        {filteredPets.map((pet) => (
           <option key={pet.id} value={pet.id}>
             {pet.name}
           </option>
@@ -118,17 +97,21 @@ export default function AppointmentForm() {
         {...register('doctorId', { required: true })}
         className="w-full px-4 py-2 border rounded-md shadow-sm text-gray-800"
       >
-        <option value="">Seleccionar veterinario</option>
-        {vets.map((vet) => (
-          <option key={vet.id} value={vet.id}>
-            {vet.name} {vet.lastname}
+        <option value="">Seleccionar doctor</option>
+        {doctors.map((doctor) => (
+          <option key={doctor.id} value={doctor.id}>
+            {doctor.name} {doctor.lastname}
           </option>
         ))}
       </select>
 
+      {loading && <p className="text-blue-600">Guardando...</p>}
+      {error && <p className="text-red-600">{error}</p>}
+
       <button
         type="submit"
         className="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 transition"
+        disabled={loading}
       >
         Registrar Cita
       </button>

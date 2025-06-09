@@ -1,89 +1,70 @@
-// app/admin/appointments/[id]/AppointmentDetailClient.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
-import api from '@/lib/api';
-import { Appointment } from '@/interfaces/appointments';
-import { User } from '@/interfaces/users';
-import { Pet } from '@/interfaces/pets';
+import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
+import { getAppointmentById, updateAppointment, deleteAppointment } from '@/feature/appointmentsSlice';
+import { getAllOwners, getAllUsers } from '@/feature/usersSlice';
+import { getAllPets } from '@/feature/petsSlice';
+import { RootState, AppDispatch } from '@/store/store';
 
 export default function AppointmentDetailClient({ id }: { id: string }) {
-  const [appointment, setAppointment] = useState<Appointment | null>(null);
-  const [owners, setOwners] = useState<User[]>([]);
-  const [doctors, setDoctors] = useState<User[]>([]);
-  const [pets, setPets] = useState<Pet[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
 
+  const { appointment, loading, error } = useSelector((state: RootState) => state.appointments);
+  const allUsers = useSelector((state: RootState) => state.users.users);
+
+  const owners = allUsers.filter(u => u.roles?.includes('owner'));
+  const doctors = allUsers.filter(u => u.roles?.includes('vet'));
+  const { pets } = useSelector((state: RootState) => state.pets);
+
+  const [formAppointment, setFormAppointment] = useState<any>(null);
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [appointmentRes, ownersRes, doctorsRes] = await Promise.all([
-          api.get(`/api/appointments/${id}`),
-          api.get('/api/users/user/owner'),
-          api.get('/api/users/user/vet'),
-        ]);
+    dispatch(getAppointmentById(id));
+    dispatch(getAllOwners());
+    dispatch(getAllUsers());
+    dispatch(getAllPets());
+  }, [dispatch, id]);
 
-        setAppointment(appointmentRes.data);
-        setOwners(ownersRes.data);
-        setDoctors(doctorsRes.data);
-
-        if (appointmentRes.data.ownerId) {
-          const petsRes = await api.get(`/api/pets/owner/${appointmentRes.data.ownerId}`);
-          setPets(petsRes.data);
-        }
-      } catch (err) {
-        setError('Error al cargar la información de la cita');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [id]);
+  useEffect(() => {
+    if (appointment) {
+      const dateObj = appointment.date ? new Date(appointment.date) : null;
+      setFormAppointment({
+        ...appointment,
+        date: dateObj ? dateObj.toISOString().slice(0, 10) : '',
+        time: dateObj
+          ? dateObj.toLocaleTimeString('en-GB', { hour12: false }).slice(0, 5)
+          : '',
+      });
+    }
+  }, [appointment]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    if (!appointment) return;
+    if (!formAppointment) return;
     const { name, value } = e.target;
-    setAppointment({ ...appointment, [name]: value });
+    setFormAppointment({ ...formAppointment, [name]: value });
   };
 
-  const handleOwnerChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const ownerId = e.target.value;
-    if (!appointment) return;
+  // Mascotas filtradas por dueño seleccionado
+  const filteredPets = pets.filter((pet) => pet.ownerId === formAppointment?.ownerId);
 
-    setAppointment({ ...appointment, ownerId, petId: '' });
-
-    if (ownerId) {
-      try {
-        const petsRes = await api.get(`/api/pets/owner/${ownerId}`);
-        setPets(petsRes.data);
-      } catch (err) {
-        setPets([]);
-      }
-    } else {
-      setPets([]);
+  // Limpia la mascota si el dueño cambia
+  useEffect(() => {
+    if (formAppointment) {
+      setFormAppointment((prev: any) => ({ ...prev, petId: '' }));
     }
-  };
-
-  const handleDelete = async () => {
-    const confirmed = confirm('¿Estás seguro de eliminar esta cita?');
-    if (!confirmed) return;
-
-    try {
-      await api.delete(`/api/appointments/${id}`);
-      alert('Cita eliminada correctamente');
-      router.push('/admin/appointments');
-    } catch (err) {
-      alert('No se pudo eliminar la cita.');
-    }
-  };
+  }, [formAppointment?.ownerId]);
 
   const handleUpdate = async () => {
+    if (!formAppointment) return;
     try {
-      await api.patch(`/api/appointments/${id}`, appointment);
+      const appointmentData = {
+        ...formAppointment,
+        date: new Date(`${formAppointment.date}T${formAppointment.time}`),
+      };
+      await dispatch(updateAppointment({ id, data: appointmentData })).unwrap();
       alert('Cita actualizada correctamente');
       router.push('/admin/appointments');
     } catch (err) {
@@ -91,90 +72,98 @@ export default function AppointmentDetailClient({ id }: { id: string }) {
     }
   };
 
-  if (loading) return <p className="p-8">Cargando...</p>;
+  const handleDelete = async () => {
+    const confirmed = confirm('¿Estás seguro de eliminar esta cita?');
+    if (!confirmed) return;
+    try {
+      await dispatch(deleteAppointment(id)).unwrap();
+      alert('Cita eliminada correctamente');
+      router.push('/admin/appointments');
+    } catch (err) {
+      alert('No se pudo eliminar la cita.');
+    }
+  };
+
+  if (loading || !formAppointment) return <p className="p-8">Cargando...</p>;
   if (error) return <p className="p-8 text-red-500">{error}</p>;
 
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Editar Cita</h1>
-      {appointment && (
-        <>
-          <div className="space-y-4">
-            <input
-              type="date"
-              name="date"
-              value={appointment.date instanceof Date? appointment.date.toLocaleDateString(): appointment.date}
-              onChange={handleInputChange}
-              className="w-full border border-gray-300 p-2 rounded text-black"
-            />
+      <div className="space-y-4">
+        <input
+          type="date"
+          name="date"
+          value={formAppointment.date}
+          onChange={handleInputChange}
+          className="w-full border border-gray-300 p-2 rounded text-black"
+        />
+        <input
+          type="time"
+          name="time"
+          value={formAppointment.time}
+          onChange={handleInputChange}
+          className="w-full border border-gray-300 p-2 rounded text-black"
+        />
 
-            <input
-              type="time"
-              name="time"
-              value={appointment.time}
-              onChange={handleInputChange}
-              className="w-full border border-gray-300 p-2 rounded text-black"
-            />
+        <select
+          name="ownerId"
+          value={formAppointment.ownerId}
+          onChange={handleInputChange}
+          className="w-full border border-gray-300 p-2 rounded text-black"
+        >
+          <option value="">Seleccione un dueño</option>
+          {owners.map((owner) => (
+            <option key={owner.id} value={owner.id}>
+              {owner.name} {owner.lastname}
+            </option>
+          ))}
+        </select>
 
-            <select
-              name="ownerId"
-              value={appointment.ownerId}
-              onChange={handleOwnerChange}
-              className="w-full border border-gray-300 p-2 rounded text-black"
-            >
-              <option value="">Seleccione un dueño</option>
-              {owners.map((owner) => (
-                <option key={owner.id} value={owner.id}>
-                  {owner.name} {owner.lastname}
-                </option>
-              ))}
-            </select>
+        <select
+          name="petId"
+          value={formAppointment.petId}
+          onChange={handleInputChange}
+          className="w-full border border-gray-300 p-2 rounded text-black"
+          disabled={!formAppointment.ownerId}
+        >
+          <option value="">Seleccione una mascota</option>
+          {filteredPets.map((pet) => (
+            <option key={pet.id} value={pet.id}>
+              {pet.name}
+            </option>
+          ))}
+        </select>
 
-            <select
-              name="petId"
-              value={appointment.petId}
-              onChange={handleInputChange}
-              className="w-full border border-gray-300 p-2 rounded text-black"
-            >
-              <option value="">Seleccione una mascota</option>
-              {pets.map((pet) => (
-                <option key={pet.id} value={pet.id}>
-                  {pet.name}
-                </option>
-              ))}
-            </select>
+        <select
+          name="doctorId"
+          value={formAppointment.doctorId}
+          onChange={handleInputChange}
+          className="w-full border border-gray-300 p-2 rounded text-black"
+        >
+          <option value="">Seleccione un veterinario</option>
+          {doctors.map((doctor) => (
+            <option key={doctor.id} value={doctor.id}>
+              {doctor.name} {doctor.lastname}
+            </option>
+          ))}
+        </select>
+      </div>
 
-            <select
-              name="doctorId"
-              value={appointment.doctorId}
-              onChange={handleInputChange}
-              className="w-full border border-gray-300 p-2 rounded text-black"
-            >
-              <option value="">Seleccione un veterinario</option>
-              {doctors.map((doctor) => (
-                <option key={doctor.id} value={doctor.id}>
-                  {doctor.name} {doctor.lastname}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="mt-6 flex gap-4">
-            <button
-              onClick={handleUpdate}
-              className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md text-white"
-            >
-              Actualizar
-            </button>
-            <button
-              onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-white"
-            >
-              Eliminar
-            </button>
-          </div>
-        </>
-      )}
+      <div className="mt-6 flex gap-4">
+        <button
+          onClick={handleUpdate}
+          className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md text-white"
+        >
+          Actualizar
+        </button>
+        <button
+          onClick={handleDelete}
+          className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md text-white"
+        >
+          Eliminar
+        </button>
+      </div>
     </div>
   );
 }
