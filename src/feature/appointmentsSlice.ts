@@ -18,6 +18,22 @@ export const getAllAppointments = createAsyncThunk(
   }
 );
 
+export const getAppointmentsByOwnerId = createAsyncThunk(
+  'appointments/getAppointmentsByOwnerId',
+  async (ownerId: string, { rejectWithValue, getState }) => {
+    try {
+      const state: any = getState();
+      const token = state.auth?.token;
+      const response = await api.get(`/api/appointments/user/${ownerId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch appointments for owner');
+    }
+  }
+);
+
 export const getAppointmentById = createAsyncThunk(
   'appointments/getAppointmentById',
   async (id: string, { rejectWithValue, getState }) => {
@@ -107,6 +123,20 @@ const appointmentsSlice = createSlice({
         state.error = null;
       })
       .addCase(getAllAppointments.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      // Get by owner id
+      .addCase(getAppointmentsByOwnerId.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getAppointmentsByOwnerId.fulfilled, (state, action) => {
+        state.loading = false;
+        state.appointments = action.payload;
+        state.error = null;
+      })
+      .addCase(getAppointmentsByOwnerId.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
