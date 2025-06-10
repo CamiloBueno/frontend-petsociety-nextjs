@@ -20,7 +20,7 @@ export function RequireAuth({ children, allowedRoles }: { children: React.ReactN
         return;
       }
       if (allowedRoles && (!role || !allowedRoles.includes(role))) {
-        router.replace('/unauthorized');
+        router.replace('/login');
         return;
       }
     } catch {
